@@ -12,7 +12,7 @@ medications or anything else changed.
 Hosted at [wobble-analysis-tool.xyz/headroom/](https://wobble-analysis-tool.xyz/headroom/),
 alongside the other [Wobble Analysis Tool](https://wobble-analysis-tool.xyz/) companions.
 
-Current version: **v0.5.3, experimental.** See [Caveats](#caveats) before
+Current version: **v0.6.0, experimental.** See [Caveats](#caveats) before
 reading anything into it.
 
 ## Run
@@ -104,7 +104,27 @@ Shown as tiles for the selected night and exported as CSV columns:
 | `cloud_cells_used` | Number of fixed-grid cells the night visited. |
 | `ps_step_cmh2o` | Smallest PS change the file can record, from the EDF header. |
 | `pct_moves_single_step` | Of the samples where PS changed, the percent that changed by exactly one recording step. |
+| `floor_arrivals_per_hr`, `ceiling_arrivals_per_hr` | Times an hour PS came back to that rail after a trip of at least 1 cmH₂O away from it. |
+| `floor_arrival_speed_cmh2o_per_s`, `ceiling_arrival_speed_cmh2o_per_s` | Median speed of the last step into the rail's tolerance band. Blank with fewer than 5 arrivals. |
+| `floor_pct_arrivals_straight_on`, `ceiling_pct_arrivals_straight_on` | Percent of arrivals whose last step ended on the rail itself (within 0.06 cmH₂O) instead of in the band next to it. Blank with fewer than 5 arrivals. |
 | `machine` | Serial and model/version codes (SRN, MID, VID) from the PLD header. |
+
+### Rail arrivals
+
+Time at a rail says how long PS sat there, not how it got there. Two nights
+with the same share of time on the floor can differ in whether PS slowed into
+it or was still moving fast when the limit stopped it.
+
+An arrival is the first 2-second sample inside a rail's tolerance band after
+PS has been at least 1 cmH₂O away from that rail, so hovering at the edge of
+the band doesn't count. For each rail Headroom reports how often that
+happened, the median speed of the last step in, and the share of arrivals
+that went straight onto the rail itself. The rest eased in: their first
+sample inside the band was still above the floor (or below the ceiling).
+
+Read the two numbers together. A step that the rail cut short is smaller than
+the move the machine was making, so a low speed with a high straight-on share
+can still be a hard stop. These are the newest and least tested numbers here.
 
 ### The cloud grid
 
